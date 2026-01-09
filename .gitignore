@@ -4,6 +4,12 @@ __pycache__/
 *.pyo
 *.pyd
 
+# 测试相关文件和目录
+*test*.*
+*Test*.*
+Test*/
+test*/
+
 # 测试生成的图像文件
 *.png
 
