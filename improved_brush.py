@@ -302,7 +302,7 @@ class RealisticCalligraphyBrush:
     
     def draw_velocity_based_stroke(self, img, x, y, old_x, old_y, radius, diff, color, opacity=200):
         """
-        绘制基于速度的笔触线条
+        绘制基于速度的笔触线条 - 参考p5.js算法，使用线段绘制
         :param img: PIL图像对象
         :param x, y: 当前位置
         :param old_x, old_y: 上一位置
@@ -316,32 +316,19 @@ class RealisticCalligraphyBrush:
         # 确保半径不小于1像素
         radius = max(1.0, radius)
         
-        # 绘制平滑的线条
-        # 对于小半径，使用简单的线条绘制
-        if radius <= 2:
-            # 小半径时，直接绘制一条线
-            line_color = (*color, opacity)
-            draw.line([(old_x, old_y), (x, y)], fill=line_color, width=int(radius))
-        else:
-            # 大半径时，使用椭圆绘制，模拟毛笔的圆润感
-            # 计算线段的中点和方向
-            mid_x = (x + old_x) / 2
-            mid_y = (y + old_y) / 2
-            
-            # 绘制多个椭圆，形成平滑的线条
-            num_segments = max(2, int(radius / 2))
-            for segment in range(num_segments):
-                t = segment / num_segments
-                seg_x = old_x + t * (x - old_x)
-                seg_y = old_y + t * (y - old_y)
-                
-                # 计算当前段的半径（轻微变化，增加质感）
-                seg_radius = radius * (0.95 + 0.1 * (segment % 2))
-                
-                # 绘制椭圆
-                ellipse_color = (*color, int(opacity * 0.8))
-                bbox = [seg_x - seg_radius, seg_y - seg_radius, seg_x + seg_radius, seg_y + seg_radius]
-                draw.ellipse(bbox, fill=ellipse_color)
+        # 参考p5.js算法，绘制三条线：主线条 + 两条偏移线条
+        
+        # 1. 主线条
+        main_color = (*color, opacity)
+        draw.line([(old_x, old_y), (x, y)], fill=main_color, width=int(radius+diff))
+        
+        # 2. 上方偏移线条
+        offset1_color = (*color, int(opacity * 0.7))
+        draw.line([(old_x+diff*2, old_y+diff*2), (x+diff*2, y+diff*2)], fill=offset1_color, width=int(radius))
+        
+        # 3. 下方偏移线条
+        offset2_color = (*color, int(opacity * 0.5))
+        draw.line([(old_x-diff, old_y-diff), (x-diff, y-diff)], fill=offset2_color, width=int(radius))
 
     def draw_point_with_texture_physics(self, img, x, y, radius, opacity, color=(0, 0, 0)):
         """根据物理算法计算的半径和透明度绘制点 - 支持1像素细笔锋"""
