@@ -355,6 +355,7 @@ class MousePaintApp:
             dy = event.y - self.last_point[1]
             dist = (dx**2 + dy**2)**0.5
             
+            # 平衡流畅性和性能的插值阈值
             if dist > 2:  # 如果距离大于2像素，则插值
                 # 使用插值函数生成中间点
                 interpolated_points, interpolated_pressures = interpolate_points_and_pressures(
